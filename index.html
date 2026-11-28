@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 	<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23121212'/%3E%3Ctext x='50' y='67' text-anchor='middle' font-family='Inter, Arial, Helvetica, sans-serif' font-size='48' font-weight='600' fill='%23b88bd0'%3ETM%3C/text%3E%3C/svg%3E">
@@ -52,6 +53,12 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            touch-action: manipulation;
         }
 
         .cv-button {
@@ -85,8 +92,8 @@
             background: rgba(184, 139, 208, 0.12);
 
             box-shadow:
-                0 0 24px rgba(184, 139, 208, 0.25),
-                inset 0 0 15px rgba(184, 139, 208, 0.06);
+                0 0 18px rgba(184, 139, 208, 0.16),
+                inset 0 0 12px rgba(184, 139, 208, 0.03);
         }
 
         .cv-button:active {
@@ -94,7 +101,8 @@
         }
 
         .typing-card {
-            display: block;
+            position: relative;
+            display: none;
             width: min(150px, 90vw);
             margin: 22px auto 0;
             padding: 14px 26px;
@@ -108,12 +116,87 @@
             overflow: hidden;
         }
 
+        .typing-card.is-unlocked {
+            display: block;
+            animation:
+                unlockIn 0.8s ease-out,
+                pop 0.4s ease-out 0.8s;
+        }
+
+        @keyframes pop {
+            0%, 100% { scale: 1; }
+            50% { scale: 1.07; }
+        }
+
+        .typing-card.is-closing {
+            display: block;
+            pointer-events: none;
+            animation: fadeOut 0.3s ease-in-out forwards;
+        }
+
+        @keyframes fadeOut {
+            from { scale: 1;    opacity: 1; }
+            to   { scale: 0.6;  opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .typing-card.is-unlocked,
+            .typing-card.is-closing { animation: none; }
+        }
+
+        .typing-close {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            color: #a99eae;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            opacity: 0;
+            pointer-events: none;
+            cursor: pointer;
+            transition: color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* Visible seulement quand la carte est agrandie (survol PC) */
+        @media (hover: hover) and (pointer: fine) {
+            .typing-card:hover .typing-close {
+                opacity: 0.7;
+                pointer-events: auto;
+            }
+        }
+
+        .typing-card .typing-close:hover,
+        .typing-card .typing-close:focus-visible {
+            color: #e8d9f0;
+            background: rgba(184, 139, 208, 0.12);
+            opacity: 1;
+            pointer-events: auto;
+            outline: none;
+        }
+
+        .typing-close svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        @keyframes unlockIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
         @media (hover: hover) and (pointer: fine) {
             .typing-card:hover {
                 width: min(430px, 90vw);
                 transform: translateY(-2px);
                 background: rgba(184, 139, 208, 0.09);
-                box-shadow: 0 0 24px rgba(184, 139, 208, 0.2), inset 0 0 15px rgba(184, 139, 208, 0.04);
+                box-shadow: 0 0 18px rgba(184, 139, 208, 0.13), inset 0 0 12px rgba(184, 139, 208, 0.02);
             }
         }
 
@@ -173,13 +256,18 @@
                 width: min(90vw, 430px);
                 transform: translateY(-2px);
                 background: rgba(184, 139, 208, 0.09);
-                box-shadow: 0 0 24px rgba(184, 139, 208, 0.2), inset 0 0 15px rgba(184, 139, 208, 0.04);
+                box-shadow: 0 0 18px rgba(184, 139, 208, 0.13), inset 0 0 12px rgba(184, 139, 208, 0.02);
             }
 
             .typing-card.is-expanded .typing-stats {
                 max-height: 120px;
                 margin-top: 18px;
                 opacity: 1;
+            }
+
+            .typing-card.is-expanded .typing-close {
+                opacity: 0.7;
+                pointer-events: auto;
             }
 
             .typing-stats {
@@ -268,6 +356,10 @@
             tabindex="0"
             aria-expanded="false"
         >
+            <button type="button" class="typing-close" aria-label="Masquer" title="Masquer">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+
             <div class="typing-title">Dactylo</div>
 
             <div class="typing-stats" aria-label="Statistiques Monkeytype">
@@ -302,7 +394,7 @@
         <a class="social-link" href="https://www.linkedin.com/in/tristan-meszaros-39b706433" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.58c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.68H9.35V8.99h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.45v6.3ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM3.56 20.45h3.56V8.99H3.56v11.46ZM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0Z"/></svg>
         </a>
-        <a class="social-link" href="mailto:tristan@meszaros.fr" aria-label="E-mail" title="E-mail">
+        <a class="social-link" href="mailto:contact@meszaros.fr" aria-label="E-mail" title="E-mail">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/></svg>
         </a>
     </nav>
@@ -333,6 +425,7 @@
                 toggleTypingCard();
             });
             typingCard.addEventListener("keydown", event => {
+                if (event.target !== typingCard) return;
                 if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
                     toggleTypingCard();
@@ -374,6 +467,70 @@
             .catch(() => {
                 typingTotal.textContent = "Statistiques indisponibles";
             });
+
+        // Combinaison secrète : 3 clics titre -> 3 clics fond -> 3 clics titre -> 1 clic fond, en moins de 10 s
+        (() => {
+            const title = document.querySelector("h1");
+            const steps = ["title", "background", "title", "background"];
+            const clicksPerStep = [3, 3, 3, 1];
+            const timeLimit = 10000;
+
+            let step = 0, count = 0, startTime = 0, unlocked = false;
+
+            const reset = () => { step = 0; count = 0; startTime = 0; };
+
+            const zoneOf = target => {
+                if (title.contains(target)) return "title";
+                if (target === document.documentElement || target === document.body ||
+                    target.classList.contains("container")) return "background";
+                return "other"; // boutons, liens, carte : ignorés et remettent à zéro
+            };
+
+            typingCard.querySelector(".typing-close").addEventListener("click", event => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (typingCard.classList.contains("is-closing")) return;
+
+                const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                typingCard.classList.add("is-closing");
+
+                setTimeout(() => {
+                    typingCard.classList.remove("is-unlocked", "is-closing", "is-expanded");
+                    typingCard.setAttribute("aria-expanded", "false");
+                    unlocked = false;
+                    reset();
+                }, reduceMotion ? 0 : 300);
+            });
+
+            document.addEventListener("click", event => {
+                if (unlocked) return;
+
+                const zone = zoneOf(event.target);
+                const now = Date.now();
+
+                if (startTime && now - startTime > timeLimit) reset();
+
+                if (zone !== steps[step]) {
+                    reset();
+                    // un clic sur le titre peut démarrer une nouvelle tentative
+                    if (zone !== "title") return;
+                }
+
+                if (!startTime) startTime = now;
+                count++;
+
+                if (count === clicksPerStep[step]) {
+                    step++;
+                    count = 0;
+                }
+
+                if (step === steps.length) {
+                    unlocked = true;
+                    typingCard.classList.add("is-unlocked");
+                    if (navigator.vibrate) navigator.vibrate(30);
+                }
+            });
+        })();
     </script>
 
 </body>
