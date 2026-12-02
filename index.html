@@ -477,7 +477,8 @@
             }
 
             /* Always show the disclaimer on touch devices */
-            .eco-info.is-mobile-active .eco-disclaimer {
+            .eco-info.is-mobile-active .eco-disclaimer,
+            .eco-info.is-expanded .eco-disclaimer {
                 opacity: 1 !important;
                 visibility: visible !important;
                 pointer-events: auto !important;
@@ -489,13 +490,10 @@
                 margin: 4px auto; /* Center the text */
             }
 
-            .eco-info.is-expanded .eco-disclaimer {
-                display: block;
-            }
-
         }
 
         .eco-disclaimer {
+            /* Always display by default (initially hidden via JS language detection) */
             display: block;
         }
 
