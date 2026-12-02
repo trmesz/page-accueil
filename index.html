@@ -477,28 +477,29 @@
                 border-radius: 8px;
                 align-items: center;
                 display: flex;
-                position: relative;
+                /* Static (and no transform) so the popup is positioned
+                   against the centered .social-links bar, not the icon */
+                position: static;
+                transform: none !important;
             }
 
-            /* Mobile default - don't show automatically */
             .eco-info.is-expanded {
-                display: flex;
-                margin-left: auto;
-                margin-right: auto;
                 background: rgba(184, 139, 208, 0.12);
             }
 
+            /* Popup centered on the screen, above the social bar */
             .eco-info.is-expanded .eco-disclaimer {
-                position: static !important;
-                width: auto !important;
-                left: auto !important;
-                transform: none !important;
+                position: absolute !important;
+                bottom: calc(100% + 12px) !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: max-content !important;
+                max-width: min(360px, 90vw) !important;
                 display: block !important;
-                margin-top: 4px;
+                margin: 0 !important;
                 opacity: 1 !important;
                 visibility: visible !important;
                 pointer-events: auto !important;
-                margin: 4px auto; /* Center horizontally */
             }
 
         }
