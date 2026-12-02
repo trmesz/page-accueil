@@ -468,27 +468,7 @@
                 position: relative;
             }
 
-            /* Mobile default - show disclaimer inline */
-            .eco-disclaimer {
-                position: static !important;
-                width: auto !important;
-                left: auto !important;
-                transform: none !important;
-                margin-top: 4px;
-                opacity: 1 !important;
-                visibility: visible !important;
-                pointer-events: auto !important;
-                display: block !important;
-                z-index: 100 !important;
-            }
-
-            /* Add rounded bottom corners */
-            .eco-disclaimer {
-                border-bottom-left-radius: 10px;
-                border-bottom-right-radius: 10px;
-            }
-
-            /* Mobile tap state - center the text and show */
+            /* Mobile default - don't show automatically */
             .eco-info.is-expanded {
                 display: flex;
                 margin-left: auto;
@@ -509,15 +489,6 @@
                 margin: 4px auto; /* Center horizontally */
             }
 
-            .eco-info.is-expanded {
-                background: rgba(184, 139, 208, 0.12);
-            }
-
-            /* Add rounded bottom corners */
-            .eco-disclaimer {
-                border-bottom-left-radius: 10px;
-                border-bottom-right-radius: 10px;
-            }
         }
     </style>
 </head>
