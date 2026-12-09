@@ -454,20 +454,8 @@
             background: rgba(184, 139, 208, 0.12);
         }
 
-        /* Mobile/Touch (anything that is not a precise hover pointer) - tap to toggle */
-        @media not all and (hover: hover) and (pointer: fine) {
-            /* Hidden unless explicitly opened by a tap */
-            .eco-info:not(.is-expanded) .eco-disclaimer {
-                display: none !important;
-            }
-
-            /* Cancel sticky hover/focus effects after a tap */
-            .eco-info:hover:not(.is-expanded),
-            .eco-info:focus:not(.is-expanded) {
-                transform: none;
-                background: transparent;
-                color: #a99eae;
-            }
+        /* Mobile/Touch - inline display */
+        @media (hover: none) and (pointer: coarse) {
             .eco-info {
                 width: auto;
                 min-width: max-content;
@@ -477,31 +465,59 @@
                 border-radius: 8px;
                 align-items: center;
                 display: flex;
-                /* Static (and no transform) so the popup is positioned
-                   against the centered .social-links bar, not the icon */
-                position: static;
+                position: relative;
+            }
+
+            /* Mobile default - show disclaimer inline */
+            .eco-disclaimer {
+                position: static !important;
+                width: auto !important;
+                left: auto !important;
                 transform: none !important;
+                margin-top: 4px;
+                opacity: 1 !important;
+                visibility: visible !important;
+                pointer-events: auto !important;
+                display: block !important;
+                z-index: 100 !important;
+            }
+
+            /* Add rounded bottom corners */
+            .eco-disclaimer {
+                border-bottom-left-radius: 10px;
+                border-bottom-right-radius: 10px;
+            }
+
+            /* Mobile tap state - center the text and show */
+            .eco-info.is-expanded {
+                display: flex;
+                margin-left: auto;
+                margin-right: auto;
+                background: rgba(184, 139, 208, 0.12);
+            }
+
+            .eco-info.is-expanded .eco-disclaimer {
+                position: static !important;
+                width: auto !important;
+                left: auto !important;
+                transform: none !important;
+                display: block !important;
+                margin-top: 4px;
+                opacity: 1 !important;
+                visibility: visible !important;
+                pointer-events: auto !important;
+                margin: 4px auto; /* Center horizontally */
             }
 
             .eco-info.is-expanded {
                 background: rgba(184, 139, 208, 0.12);
             }
 
-            /* Popup centered on the screen, above the social bar */
-            .eco-info.is-expanded .eco-disclaimer {
-                position: absolute !important;
-                bottom: calc(100% + 12px) !important;
-                left: 50% !important;
-                transform: translateX(-50%) !important;
-                width: max-content !important;
-                max-width: min(360px, 90vw) !important;
-                display: block !important;
-                margin: 0 !important;
-                opacity: 1 !important;
-                visibility: visible !important;
-                pointer-events: auto !important;
+            /* Add rounded bottom corners */
+            .eco-disclaimer {
+                border-bottom-left-radius: 10px;
+                border-bottom-right-radius: 10px;
             }
-
         }
     </style>
 </head>
@@ -613,6 +629,7 @@
         const cryptoLink = document.querySelector(".link-button");
 
         // Language detection and eco-info setup
+        const isTouchDevice = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
         const ecoInfo = document.querySelector(".eco-info");
         const ecoDisclaimer = document.getElementById("eco-disclaimer");
         
@@ -632,25 +649,45 @@
 
         setLanguage();
 
-        // Eco-info: hover on desktop (pure CSS), tap to open / tap to close everywhere else
-        const hoverCapable = window.matchMedia("(hover: hover) and (pointer: fine)");
-        ecoInfo.setAttribute("aria-expanded", "false");
-
-        const setEcoExpanded = expanded => {
-            ecoInfo.classList.toggle("is-expanded", expanded);
-            ecoInfo.setAttribute("aria-expanded", String(expanded));
-        };
-
-        ecoInfo.addEventListener("click", event => {
-            if (hoverCapable.matches) return; // desktop uses :hover
-            event.stopPropagation();
-            setEcoExpanded(!ecoInfo.classList.contains("is-expanded"));
-        });
-
-        // Tap anywhere else closes it
-        document.addEventListener("click", event => {
-            if (!ecoInfo.contains(event.target)) setEcoExpanded(false);
-        });
+        // Eco-info toggle for touch devices - single tap to show, auto-hide after 5 seconds
+        if (isTouchDevice) {
+            let lastTap = 0;
+            const TAP_DELAY = 250; // ms
+            
+            ecoInfo.addEventListener("click", event => {
+                const now = Date.now();
+                const expanded = ecoInfo.classList.toggle("is-expanded");
+                ecoInfo.setAttribute("aria-expanded", String(expanded));
+                
+                if (expanded) {
+                    // Auto-hide after 5 seconds on touch devices
+                    setTimeout(() => {
+                        ecoInfo.classList.remove("is-expanded");
+                        ecoInfo.setAttribute("aria-expanded", "false");
+                    }, 5000);
+                    
+                    lastTap = now;
+                } else if (now - lastTap < TAP_DELAY) {
+                    // Prevent accidental double-taps from toggling back immediately
+                    lastTap = now;
+                }
+            });
+        } else {
+            // Desktop: use hover for display/hide
+            const ecoBtn = ecoInfo;
+            ecoBtn.addEventListener("mouseenter", () => {
+                ecoBtn.classList.add("is-expanded");
+                ecoBtn.setAttribute("aria-expanded", "true");
+            });
+            
+            ecoBtn.addEventListener("mouseleave", () => {
+                // Only hide on mobile if not explicitly expanded
+                if (!ecoInfo.matches(":hover")) {
+                    ecoBtn.classList.remove("is-expanded");
+                    ecoBtn.setAttribute("aria-expanded", "false");
+                }
+            });
+        }
 
         fetch("https://api.monkeytype.com/users/devilsnode/profile")
             .then(response => {
@@ -720,6 +757,7 @@
                 setTimeout(() => {
                     typingCard.classList.remove("is-unlocked", "is-closing", "is-expanded");
                     cryptoLink.classList.remove("is-unlocked", "is-closing");
+                    cvLink.href = CV_CLASSIQUE;
                     typingCard.setAttribute("aria-expanded", "false");
                     cryptoLink.setAttribute("aria-expanded", "false");
                     unlocked = false;
