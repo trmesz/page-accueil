@@ -134,20 +134,17 @@
                 pop 0.4s ease-out 0.8s;
         }
 
-        .typing-card.is-closing {
+        .closing {
             display: block;
             pointer-events: none;
-            animation: fadeOut 0.3s ease-in-out forwards;
-        }
-
-        @keyframes fadeOut {
-            from { scale: 1;    opacity: 1; }
-            to   { scale: 0.6;  opacity: 0; }
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.45s ease, transform 0.45s ease;
         }
 
         @media (prefers-reduced-motion: reduce) {
             .typing-card.is-unlocked,
-            .typing-card.is-closing { animation: none; }
+            .typing-card.closing { transition: none; }
         }
 
         .typing-close {
@@ -509,6 +506,13 @@
                 margin: 4px auto; /* Center horizontally */
             }
 
+            /* Collapsed - hide disclaimer (toggle via is-expanded) */
+            .eco-info:not(.is-expanded) .eco-disclaimer {
+                opacity: 0 !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+            }
+
             .eco-info.is-expanded {
                 background: rgba(184, 139, 208, 0.12);
             }
@@ -611,7 +615,7 @@
                     Cette configuration locale me permet de tester librement diverses fonctionnalités et techniques expérimentales.
                     <br><br>
                     Lorsque vous utilisez des services d'intelligence artificielle, merci de prendre en compte leur impact environnemental.
-                    L'exécution de modèles d'IA de grande taille dans des centres de données consomme d'importantes ressources énergétiques à l'échelle mondiale.
+                    L'exécution de modèles d'IA classique dans des datacenters consomme d'importantes ressources énergétiques à l'échelle mondiale.
                 </span>
             </span>
         </div>
@@ -752,11 +756,13 @@
 
                 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-                typingCard.classList.add("is-closing");
+                typingCard.classList.add("closing");
+                cryptoLink.classList.add("closing");
 
                 setTimeout(() => {
-                    typingCard.classList.remove("is-unlocked", "is-closing", "is-expanded");
-                    cryptoLink.classList.remove("is-unlocked", "is-closing");
+                    typingCard.classList.remove("is-unlocked", "closing", "is-expanded");
+                    cryptoLink.classList.remove("is-unlocked", "closing");
+                    cvLink.href = CV_CLASSIQUE;
                     typingCard.setAttribute("aria-expanded", "false");
                     cryptoLink.setAttribute("aria-expanded", "false");
                     unlocked = false;
