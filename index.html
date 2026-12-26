@@ -312,25 +312,27 @@
             text-align: center;
         }
 
+        /* Carte ouverte au toucher ou au clavier (sur PC, le survol suffit) */
+        .typing-card.is-expanded {
+            /* 80px = marges du conteneur : au-delà, la page déborde et le téléphone dézoome */
+            width: min(430px, calc(100vw - 80px));
+            transform: translateY(-2px);
+            background: rgba(184, 139, 208, 0.09);
+            box-shadow: 0 0 18px rgba(184, 139, 208, 0.13), inset 0 0 12px rgba(184, 139, 208, 0.02);
+        }
+
+        .typing-card.is-expanded .typing-stats {
+            max-height: 320px;
+            margin-top: 18px;
+            opacity: 1;
+        }
+
+        .typing-card.is-expanded .typing-close {
+            opacity: 0.7;
+            pointer-events: auto;
+        }
+
         @media (max-width: 520px) {
-            .typing-card.is-expanded {
-                width: min(90vw, 430px);
-                transform: translateY(-2px);
-                background: rgba(184, 139, 208, 0.09);
-                box-shadow: 0 0 18px rgba(184, 139, 208, 0.13), inset 0 0 12px rgba(184, 139, 208, 0.02);
-            }
-
-            .typing-card.is-expanded .typing-stats {
-                max-height: 320px;
-                margin-top: 18px;
-                opacity: 1;
-            }
-
-            .typing-card.is-expanded .typing-close {
-                opacity: 0.7;
-                pointer-events: auto;
-            }
-
             .typing-stats {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -701,6 +703,20 @@
             .catch(() => {
                 typingTotal.textContent = "Statistiques indisponibles";
             });
+
+        function toggleTypingCard() {
+            const expanded = typingCard.classList.toggle("is-expanded");
+            typingCard.setAttribute("aria-expanded", String(expanded));
+        }
+
+        // Dactylo : pas de survol sur écran tactile, un appui ouvre et ferme la carte
+        if (isTouchDevice) typingCard.addEventListener("click", toggleTypingCard);
+
+        typingCard.addEventListener("keydown", event => {
+            if (event.target !== typingCard || (event.key !== "Enter" && event.key !== " ")) return;
+            event.preventDefault();
+            toggleTypingCard();
+        });
 
         // État de Docker : /status (Worker Cloudflare) répond 200 si le tunnel, qui tourne dans Docker, est joignable.
         const DOCKER_STATUS_URL = "/status";
