@@ -379,6 +379,13 @@
             transition: color 0.2s ease, transform 0.2s ease, background 0.2s ease;
         }
 
+        button.social-link {
+            padding: 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
         .social-link:hover,
         .social-link:focus-visible {
             color: #e8d9f0;
@@ -402,6 +409,32 @@
                 bottom: 16px;
                 gap: 18px;
             }
+        }
+
+        /* Confirmation de copie, centrée au-dessus de la barre d'icônes */
+        .copy-bubble {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            z-index: 11;
+            margin-bottom: 8px;
+            padding: 8px 14px;
+            color: #e8d9f0;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            background: rgba(8, 7, 10, 0.95);
+            border: 1px solid #b88bd0;
+            border-radius: 10px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-50%) translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+        }
+
+        .copy-bubble.is-visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%);
         }
 
         .eco-info {
@@ -574,9 +607,10 @@
         <a class="social-link" href="https://www.linkedin.com/in/tristan-meszaros-39b706433" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.58c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.68H9.35V8.99h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.45v6.3ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM3.56 20.45h3.56V8.99H3.56v11.46ZM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0Z"/></svg>
         </a>
-        <a class="social-link" href="mailto:contact@meszaros.fr" aria-label="E-mail" title="E-mail">
+        <button type="button" class="social-link" id="copy-email" aria-label="Copier l'adresse e-mail" title="Copier l'adresse e-mail">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/></svg>
-        </a>
+        </button>
+        <span class="copy-bubble" id="copy-bubble" role="status"></span>
         <div class="eco-info" tabindex="0" role="button" aria-label="Information sur l'IA et l'environnement">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
             </svg>
@@ -709,6 +743,27 @@
             .catch(() => {
                 typingTotal.textContent = "Statistiques indisponibles";
             });
+
+        // E-mail : copie l'adresse au lieu d'ouvrir un logiciel de messagerie
+        (() => {
+            const EMAIL = ["contact", "meszaros.fr"].join("@"); // assemblée ici pour ne pas l'offrir aux robots à spam
+            const bubble = document.getElementById("copy-bubble");
+            let hideTimer = 0;
+
+            document.getElementById("copy-email").addEventListener("click", async () => {
+                let copied = true;
+                try {
+                    await navigator.clipboard.writeText(EMAIL);
+                } catch {
+                    copied = false; // copie refusée : l'adresse reste affichée pour être copiée à la main
+                }
+
+                bubble.textContent = copied ? `${EMAIL} copié` : EMAIL;
+                bubble.classList.add("is-visible");
+                clearTimeout(hideTimer);
+                hideTimer = setTimeout(() => bubble.classList.remove("is-visible"), copied ? 2000 : 8000);
+            });
+        })();
 
         function toggleTypingCard() {
             const expanded = typingCard.classList.toggle("is-expanded");
