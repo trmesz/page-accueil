@@ -100,10 +100,6 @@
             transform: translateY(-2px);
 
             background: rgba(184, 139, 208, 0.12);
-
-            box-shadow:
-                0 0 18px rgba(184, 139, 208, 0.16),
-                inset 0 0 12px rgba(184, 139, 208, 0.03);
         }
 
         .cv-button:active {
@@ -199,27 +195,34 @@
                 width: min(430px, 90vw);
                 transform: translateY(-2px);
                 background: rgba(184, 139, 208, 0.09);
-                box-shadow: 0 0 18px rgba(184, 139, 208, 0.13), inset 0 0 12px rgba(184, 139, 208, 0.02);
             }
 
-            /* Crypto button - only glowing effect, no horizontal expansion */
-            .link-button:hover {
-                width: min(150px, 90vw);
+            .link-button[href]:hover {
                 transform: translateY(-2px);
                 background: rgba(184, 139, 208, 0.09);
-                box-shadow: 0 0 18px rgba(184, 139, 208, 0.13), inset 0 0 12px rgba(184, 139, 208, 0.03);
             }
         }
 
-        .link-button {
+        .link-row {
             display: none;
         }
 
-        .link-button.is-unlocked {
-            display: block !important;
-            width: min(150px, 90vw);
-            margin: 22px auto 22px;
-            padding: 14px 26px;
+        .link-row.is-unlocked {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 22px auto;
+            animation:
+                unlockIn 0.8s ease-out,
+                pop 0.4s ease-out 0.8s;
+        }
+
+        .link-button {
+            /* 104px = marges du conteneur (80) + 2 espaces entre boutons (24) */
+            width: min(150px, calc((100vw - 104px) / 3));
+            padding: 14px 4px;
+            font-size: min(1rem, 3.2vw);
+            font-weight: 500;
             color: #e8d9f0;
             text-decoration: none;
             border: 1px solid #b88bd0;
@@ -227,15 +230,25 @@
             background: rgba(184, 139, 208, 0.04);
             box-shadow: 0 0 12px rgba(184, 139, 208, 0.08), inset 0 0 12px rgba(184, 139, 208, 0.02);
             text-align: center;
-            transition: width 0.3s ease, transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-            animation:
-                unlockIn 0.8s ease-out,
-                pop 0.4s ease-out 0.8s;
+            transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* Site hébergé sur Docker, hors ligne */
+        .link-button[aria-disabled="true"] {
+            color: #77717b;
+            border-color: #3d3841;
+            background: rgba(255, 255, 255, 0.02);
+            box-shadow: none;
+            cursor: not-allowed;
         }
 
         @keyframes pop {
             0%, 100% { scale: 1; }
             50% { scale: 1.07; }
+        }
+
+        .typing-title {
+            font-weight: 500;
         }
 
         .typing-stats {
@@ -539,15 +552,12 @@
             CV en ligne
         </a>
 
-        <a
-            class="link-button"
-            href="#"
-            role="button"
-            tabindex="-1"
-            aria-expanded="false"
-        >
-            Crypto
-        </a>
+        <div class="link-row">
+            <a class="link-button" href="https://crypto.meszaros.fr">Crypto</a>
+            <!-- Sites sur Docker : le script ajoute href quand Docker est en ligne -->
+            <a class="link-button" role="link" aria-disabled="true" title="Hors ligne" data-docker-href="https://ai.meszaros.fr">OpenWebUI</a>
+            <a class="link-button" role="link" aria-disabled="true" title="Hors ligne" data-docker-href="https://n8n.meszaros.fr">n8n</a>
+        </div>
 
         <div
             class="typing-card"
@@ -630,7 +640,7 @@
         };
         const typingTotal = document.getElementById("typing-total");
         const typingCard = document.querySelector(".typing-card");
-        const cryptoLink = document.querySelector(".link-button");
+        const linkRow = document.querySelector(".link-row");
 
         // Language detection and eco-info setup
         const isTouchDevice = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -728,27 +738,50 @@
                 typingTotal.textContent = "Statistiques indisponibles";
             });
 
-        // Combinaison secrète : 3 clics titre -> 3 clics fond -> 3 clics titre -> 1 clic fond, en moins de 10 s
+        // État de Docker : /status (Worker Cloudflare) répond 200 si le tunnel, qui tourne dans Docker, est joignable.
+        const DOCKER_STATUS_URL = "/status";
+        const DOCKER_CHECK_INTERVAL = 30000;
+        const dockerLinks = document.querySelectorAll("[data-docker-href]");
+        let dockerTimer = 0;
+
+        async function checkDocker() {
+            let online = false;
+            try {
+                const response = await fetch(DOCKER_STATUS_URL, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+                online = response.ok;
+            } catch {
+                // injoignable : hors ligne
+            }
+
+            dockerLinks.forEach(link => {
+                if (online) {
+                    link.href = link.dataset.dockerHref;
+                    link.removeAttribute("aria-disabled");
+                    link.removeAttribute("title");
+                } else {
+                    link.removeAttribute("href");
+                    link.setAttribute("aria-disabled", "true");
+                    link.title = "Hors ligne";
+                }
+            });
+        }
+
+        function watchDocker() {
+            checkDocker();
+            dockerTimer = setInterval(checkDocker, DOCKER_CHECK_INTERVAL);
+        }
+
+        // Séquence secrète : 7 clics de suite sur le titre (un clic ailleurs ou une pause de plus de 2 s remet à zéro)
         (() => {
             const cvLink = document.getElementById("cv-link");
             const CV_CLASSIQUE = "https://cv.meszaros.fr";
             const CV_SCROLL = "https://cv.meszaros.fr/decouverte/"; // adresse du CV scroll
-            const cryptoURL = "https://crypto.meszaros.fr";
             const title = document.querySelector("h1");
-            const steps = ["title", "background", "title", "background"];
-            const clicksPerStep = [3, 3, 3, 1];
-            const timeLimit = 10000;
+            const CLICKS_NEEDED = 7;
+            const MAX_PAUSE = 2000;
+            const EXTRA_CLICK_WINDOW = 600;
 
-            let step = 0, count = 0, startTime = 0, unlocked = false;
-
-            const reset = () => { step = 0; count = 0; startTime = 0; };
-
-            const zoneOf = target => {
-                if (title.contains(target)) return "title";
-                if (target === document.documentElement || target === document.body ||
-                    target.classList.contains("container")) return "background";
-                return "other";
-            };
+            let clicks = 0, lastClick = 0, unlocked = false;
 
             typingCard.querySelector(".typing-close").addEventListener("click", event => {
                 event.preventDefault();
@@ -757,50 +790,47 @@
                 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
                 typingCard.classList.add("closing");
-                cryptoLink.classList.add("closing");
+                linkRow.classList.add("closing");
+                clearInterval(dockerTimer);
 
                 setTimeout(() => {
                     typingCard.classList.remove("is-unlocked", "closing", "is-expanded");
-                    cryptoLink.classList.remove("is-unlocked", "closing");
+                    linkRow.classList.remove("is-unlocked", "closing");
                     cvLink.href = CV_CLASSIQUE;
                     typingCard.setAttribute("aria-expanded", "false");
-                    cryptoLink.setAttribute("aria-expanded", "false");
                     unlocked = false;
-                    reset();
+                    clicks = 0;
                 }, reduceMotion ? 0 : 300);
             });
 
             document.addEventListener("click", event => {
-                if (unlocked) return;
-
-                const zone = zoneOf(event.target);
                 const now = Date.now();
+                const pause = now - lastClick;
 
-                if (startTime && now - startTime > timeLimit) reset();
-
-                if (zone !== steps[step]) {
-                    reset();
-                    // un clic sur le titre peut démarrer une nouvelle tentative
-                    if (zone !== "title") return;
+                if (unlocked) {
+                    // Clics en trop : la page vient de bouger, ils ne doivent pas ouvrir un bouton
+                    if (pause < EXTRA_CLICK_WINDOW) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        lastClick = now;
+                    }
+                    return;
                 }
 
-                if (!startTime) startTime = now;
-                count++;
+                if (pause > MAX_PAUSE) clicks = 0;
+                clicks = title.contains(event.target) ? clicks + 1 : 0;
+                lastClick = now;
 
-                if (count === clicksPerStep[step]) {
-                    step++;
-                    count = 0;
-                }
-
-                if (step === steps.length) {
+                if (clicks === CLICKS_NEEDED) {
                     unlocked = true;
+                    window.getSelection()?.removeAllRanges();
                     typingCard.classList.add("is-unlocked");
-                    cryptoLink.classList.add("is-unlocked");
+                    linkRow.classList.add("is-unlocked");
                     cvLink.href = CV_SCROLL;
-                    cryptoLink.href = cryptoURL;
+                    watchDocker();
                     if (navigator.vibrate) navigator.vibrate(30);
                 }
-            });
+            }, true);
         })();
     </script>
 
