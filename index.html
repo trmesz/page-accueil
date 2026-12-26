@@ -71,7 +71,7 @@
         /* Retour visuel pendant l'appui long (même durée que HOLD_TIME) */
         h1.is-holding {
             opacity: 0.45;
-            transition: opacity 2s linear;
+            transition: opacity 1.5s linear;
         }
 
         /* Au doigt, l'appui long ne doit pas sélectionner le texte */
@@ -735,13 +735,13 @@
             dockerTimer = setInterval(checkDocker, DOCKER_CHECK_INTERVAL);
         }
 
-        // Geste secret : appui long de 2 s sur le titre, sans bouger (souris ou doigt)
+        // Geste secret : appui long de 1,5 s sur le titre, sans bouger (souris ou doigt)
         (() => {
             const cvLink = document.getElementById("cv-link");
             const CV_CLASSIQUE = "https://cv.meszaros.fr";
             const CV_SCROLL = "https://cv.meszaros.fr/decouverte/"; // adresse du CV scroll
             const title = document.querySelector("h1");
-            const HOLD_TIME = 2000;
+            const HOLD_TIME = 1500;
             const MAX_MOVE = 20;
 
             let holdTimer = 0, startX = 0, startY = 0, unlocked = false;
