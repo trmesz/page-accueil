@@ -1028,9 +1028,9 @@
 
             const stops = [[0, [255, 255, 255]], [0.45, [221, 213, 232]], [1, [185, 155, 206]]];
             const paint = () => {
-                const { offsetWidth: w, offsetHeight: h, offsetLeft: left, offsetTop: top } = title;
+                const { left, top, width: w, height: h } = title.getBoundingClientRect();
                 letters.forEach(letter => {
-                    const x = letter.offsetLeft - left + letter.offsetWidth / 2, y = letter.offsetTop - top + letter.offsetHeight / 2;
+                    const at = center(letter.getBoundingClientRect()), x = at.x - left, y = at.y - top;
                     const t = Math.min(1, Math.max(0, (x + y) / (w + h)));
                     const [a, b] = t < 0.45 ? [stops[0], stops[1]] : [stops[1], stops[2]];
                     const k = (t - a[0]) / (b[0] - a[0]);
