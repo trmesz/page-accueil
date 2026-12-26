@@ -65,6 +65,22 @@
             background-clip: text;
 
             -webkit-tap-highlight-color: transparent;
+            transition: opacity 0.25s ease;
+        }
+
+        /* Retour visuel pendant l'appui long (même durée que HOLD_TIME) */
+        h1.is-holding {
+            opacity: 0.45;
+            transition: opacity 2s linear;
+        }
+
+        /* Au doigt, l'appui long ne doit pas sélectionner le texte */
+        @media (any-pointer: coarse) {
+            h1 {
+                -webkit-user-select: none;
+                user-select: none;
+                -webkit-touch-callout: none;
+            }
         }
 
         html, body {
@@ -719,17 +735,16 @@
             dockerTimer = setInterval(checkDocker, DOCKER_CHECK_INTERVAL);
         }
 
-        // Séquence secrète : 7 clics de suite sur le titre (un clic ailleurs ou une pause de plus de 2 s remet à zéro)
+        // Geste secret : appui long de 2 s sur le titre, sans bouger (souris ou doigt)
         (() => {
             const cvLink = document.getElementById("cv-link");
             const CV_CLASSIQUE = "https://cv.meszaros.fr";
             const CV_SCROLL = "https://cv.meszaros.fr/decouverte/"; // adresse du CV scroll
             const title = document.querySelector("h1");
-            const CLICKS_NEEDED = 7;
-            const MAX_PAUSE = 2000;
-            const EXTRA_CLICK_WINDOW = 600;
+            const HOLD_TIME = 2000;
+            const MAX_MOVE = 20;
 
-            let clicks = 0, lastClick = 0, unlocked = false;
+            let holdTimer = 0, startX = 0, startY = 0, unlocked = false;
 
             typingCard.querySelector(".typing-close").addEventListener("click", event => {
                 event.preventDefault();
@@ -747,38 +762,45 @@
                     cvLink.href = CV_CLASSIQUE;
                     typingCard.setAttribute("aria-expanded", "false");
                     unlocked = false;
-                    clicks = 0;
                 }, reduceMotion ? 0 : 300);
             });
 
-            document.addEventListener("click", event => {
-                const now = Date.now();
-                const pause = now - lastClick;
+            const cancelHold = () => {
+                clearTimeout(holdTimer);
+                holdTimer = 0;
+                title.classList.remove("is-holding");
+            };
 
-                if (unlocked) {
-                    // Clics en trop : la page vient de bouger, ils ne doivent pas ouvrir un bouton
-                    if (pause < EXTRA_CLICK_WINDOW) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        lastClick = now;
-                    }
-                    return;
-                }
+            const unlock = () => {
+                cancelHold();
+                unlocked = true;
+                typingCard.classList.add("is-unlocked");
+                linkRow.classList.add("is-unlocked");
+                cvLink.href = CV_SCROLL;
+                watchDocker();
+                if (navigator.vibrate) navigator.vibrate(30);
+            };
 
-                if (pause > MAX_PAUSE) clicks = 0;
-                clicks = title.contains(event.target) ? clicks + 1 : 0;
-                lastClick = now;
+            title.addEventListener("pointerdown", event => {
+                cancelHold();
+                if (unlocked || !event.isPrimary || event.button !== 0) return;
 
-                if (clicks === CLICKS_NEEDED) {
-                    unlocked = true;
-                    window.getSelection()?.removeAllRanges();
-                    typingCard.classList.add("is-unlocked");
-                    linkRow.classList.add("is-unlocked");
-                    cvLink.href = CV_SCROLL;
-                    watchDocker();
-                    if (navigator.vibrate) navigator.vibrate(30);
-                }
-            }, true);
+                startX = event.clientX;
+                startY = event.clientY;
+                title.classList.add("is-holding");
+                holdTimer = setTimeout(unlock, HOLD_TIME);
+            });
+
+            title.addEventListener("pointermove", event => {
+                if (Math.hypot(event.clientX - startX, event.clientY - startY) > MAX_MOVE) cancelHold();
+            });
+
+            ["pointerup", "pointercancel", "pointerleave"].forEach(type => title.addEventListener(type, cancelHold));
+
+            // Sur mobile, l'appui long ouvrirait le menu contextuel
+            title.addEventListener("contextmenu", event => {
+                if (holdTimer) event.preventDefault();
+            });
         })();
     </script>
 
