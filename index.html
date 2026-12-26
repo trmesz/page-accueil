@@ -297,11 +297,19 @@
             cursor: pointer;
         }
 
-        .social-link:hover,
-        .social-link:focus-visible {
+        .social-link:focus-visible,
+        .eco-info:focus-visible {
             color: #e8d9f0;
             background: rgba(184, 139, 208, 0.08);
             outline: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .social-link:hover,
+            .eco-info:hover {
+                color: #e8d9f0;
+                background: rgba(184, 139, 208, 0.08);
+            }
         }
 
         .social-link:focus-visible {
@@ -321,6 +329,11 @@
             }
         }
 
+        .copy-mail {
+            position: relative;
+            display: inline-flex;
+        }
+
         .copy-bubble {
             position: absolute;
             bottom: 100%;
@@ -332,7 +345,8 @@
             gap: 6px;
             margin-bottom: 8px;
             color: #e8d9f0;
-            font-size: 0.82rem;
+            font-size: min(1rem, 3.2vw);
+            font-weight: 500;
             white-space: nowrap;
             opacity: 0;
             visibility: hidden;
@@ -370,13 +384,6 @@
             color: #a99eae;
             text-decoration: none;
             border-radius: 8px;
-        }
-
-        .eco-info:hover,
-        .eco-info:focus-visible {
-            color: #e8d9f0;
-            background: rgba(184, 139, 208, 0.08);
-            outline: none;
             cursor: pointer;
         }
 
@@ -434,6 +441,7 @@
         }
 
         .eco-info.is-expanded {
+            color: #e8d9f0;
             background: rgba(184, 139, 208, 0.12);
         }
 
@@ -610,6 +618,25 @@
             to { transform: translate(14%, 12%) scale(1.15); }
         }
 
+        .wave {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .is-awake .wave { opacity: 1; }
+
+        html:has(.is-awake) { overscroll-behavior: none; }
+
+        .is-awake .cv-label,
+        .is-awake .link-button,
+        .is-awake .typing-title { text-shadow: 0 0 3px #0d0912, 0 0 8px #0d0912; }
+
         .word { display: inline-block; white-space: nowrap; }
 
         .letter {
@@ -627,7 +654,7 @@
         .cv-button { animation: appear 1s ease-out 0.15s backwards; }
 
         .social-links > a,
-        .social-links > button,
+        .social-links > .copy-mail,
         .social-links > .eco-info { animation: appear 1s ease-out 0.3s backwards; }
 
         @keyframes appear {
@@ -783,23 +810,33 @@
         .social-link svg,
         .eco-info svg { transition: translate 0.25s ease, scale 0.25s ease, rotate 0.25s ease; }
 
-        .social-link:hover svg,
+        .social-link svg,
+        .eco-info svg { overflow: visible; }
+
         .social-link:focus-visible svg,
-        .eco-info:hover svg,
-        .eco-info:focus-visible svg,
-        .eco-info.is-expanded svg { translate: 0 -2px; }
+        .eco-info:focus-visible svg { translate: 0 -2px; }
+
+        @media (hover: hover) and (pointer: fine) {
+            .social-link:hover svg,
+            .eco-info:hover svg { translate: 0 -2px; }
+        }
 
         .is-awake .social-link svg,
-        .is-awake .eco-info svg { transition: translate 0.6s var(--spring), scale 0.6s var(--spring), rotate 0.6s var(--spring); }
+        .is-awake .eco-info svg {
+            will-change: transform;
+            transition: translate 0.6s var(--spring), scale 0.6s var(--spring), rotate 0.6s var(--spring);
+        }
 
-        .is-awake .social-link:hover svg,
         .is-awake .social-link:focus-visible svg,
-        .is-awake .eco-info:hover svg,
-        .is-awake .eco-info:focus-visible svg,
-        .is-awake .eco-info.is-expanded svg { translate: 0 -3px; scale: 1.18; rotate: -6deg; }
+        .is-awake .eco-info:focus-visible svg { translate: 0 -3px; scale: 1.18; rotate: -6deg; }
 
-        .is-awake .social-link:active svg,
-        .is-awake .eco-info:active svg { translate: none; scale: 0.8; transition-duration: 0.12s; }
+        @media (hover: hover) and (pointer: fine) {
+            .is-awake .social-link:hover svg,
+            .is-awake .eco-info:hover svg { translate: 0 -3px; scale: 1.18; rotate: -6deg; }
+
+            .is-awake .social-link:active svg,
+            .is-awake .eco-info:active svg { translate: none; scale: 0.8; transition-duration: 0.12s; }
+        }
 
         .copy-bubble,
         .eco-disclaimer {
@@ -863,6 +900,7 @@
 
 <body>
     <div class="aurora" aria-hidden="true"><i></i><i></i></div>
+    <canvas class="wave" aria-hidden="true"></canvas>
 
     <main class="container">
         <h1>Tristan Meszaros</h1>
@@ -924,12 +962,14 @@
         <a class="social-link" href="https://www.linkedin.com/in/tristan-meszaros-39b706433" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.58c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.68H9.35V8.99h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.45v6.3ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM3.56 20.45h3.56V8.99H3.56v11.46ZM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0Z"/></svg>
         </a>
-        <button type="button" class="social-link" id="copy-email" aria-label="Copier l'adresse e-mail" title="Copier l'adresse e-mail">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/></svg>
-        </button>
-        <div class="copy-bubble" id="copy-bubble" role="status">
-            <span class="copy-state" hidden>Copié</span>
-            <span class="copy-address"></span>
+        <div class="copy-mail">
+            <button type="button" class="social-link" id="copy-email" aria-label="Copier l'adresse e-mail" title="Copier l'adresse e-mail">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/></svg>
+            </button>
+            <div class="copy-bubble" id="copy-bubble" role="status">
+                <span class="copy-state" hidden>Copié&nbsp;!</span>
+                <span class="copy-address"></span>
+            </div>
         </div>
         <div class="eco-info" tabindex="0" role="button" aria-label="Information sur l'IA et l'environnement">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
@@ -1091,6 +1131,232 @@
                 { duration: 700, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" });
         });
 
+        const createWater = (width, height, cell) => {
+            const DT = 1 / 120, MARGIN = 6, SPEED = 400, SPAN = 18, BROAD = 34, CALM = 0.7, REST = 0.9, THICK = 0.022, SPONGE = 18;
+            const FINGER = 16, PRESS = 1.05, SPREAD = 46, SWAY = 28, PALM = 32, HEAP = 2.2, BRISK = 1500, INERTIA = 0.3;
+            const FINGERS = [{ side: 1, bend: 0.0185 }, { side: -1, bend: 0.0253 }];
+            const cols = Math.ceil(width / cell.w) + MARGIN * 2, rows = Math.ceil(height / cell.h) + MARGIN * 2, size = cols * rows;
+            const swing = SPAN / SPEED, pull = DT / swing ** 2;
+            const softness = span => [cell.w, cell.h].map(length => Math.exp(-2 * Math.asinh(length / span / 2)));
+            const fine = softness(SPAN), broad = softness(BROAD);
+            const [level, rise, load, view, swell] = Array.from({ length: 5 }, () => new Float32Array(size));
+            const keep = Float32Array.from({ length: size }, (_, k) => {
+                const i = k % cols, j = Math.floor(k / cols), rim = Math.min(i, j, cols - 1 - i, rows - 1 - j) / (MARGIN + 3);
+                return Math.exp(-(CALM + SPONGE * Math.max(0, 1 - rim) ** 2) * DT);
+            });
+            let handX = NaN, handY = NaN, vigor = 0, walked = 0, idle = 0;
+
+            const soften = (field, [alongX, alongY]) => {
+                for (let row = 0; row < size; row += cols) {
+                    for (let k = row + 1; k < row + cols; k++) field[k] += alongX * (field[k - 1] - field[k]);
+                    for (let k = row + cols - 2; k >= row; k--) field[k] += alongX * (field[k + 1] - field[k]);
+                }
+                for (let k = cols; k < size; k++) field[k] += alongY * (field[k - cols] - field[k]);
+                for (let k = size - cols - 1; k >= 0; k--) field[k] += alongY * (field[k + cols] - field[k]);
+            };
+
+            const stamp = (field, x, y, radius, weight) => {
+                const cx = x / cell.w - 0.5 + MARGIN, cy = y / cell.h - 0.5 + MARGIN, reachX = radius * 3 / cell.w, reachY = radius * 3 / cell.h;
+                const right = Math.min(cols - 1, cx + reachX), bottom = Math.min(rows - 1, cy + reachY);
+                for (let j = Math.max(0, Math.ceil(cy - reachY)); j <= bottom; j++) for (let i = Math.max(0, Math.ceil(cx - reachX)); i <= right; i++) {
+                    const rx = (i - cx) * cell.w / radius, ry = (j - cy) * cell.h / radius;
+                    field[j * cols + i] += weight * Math.exp(-(rx * rx + ry * ry) / 2);
+                }
+                idle = 0;
+            };
+
+            const move = (x, y) => {
+                const fromX = handX, fromY = handY, dx = x - fromX, dy = y - fromY, length = Math.hypot(dx, dy) || 0;
+                handX = x;
+                handY = y;
+                vigor += (Math.min(1, length / DT / BRISK) - vigor) * INERTIA;
+                if (!length) return;
+                for (let count = Math.ceil(length / FINGER * 1.6), s = 0.5; s < count; s++) for (const { side, bend } of FINGERS) {
+                    const part = s / count, sway = SWAY * Math.sin((walked + length * part) * bend);
+                    const apart = side * (SPREAD * (1 + vigor) / 2 + sway * vigor) / length;
+                    stamp(load, fromX + dx * part - dy * apart, fromY + dy * part + dx * apart, FINGER, PRESS * vigor * length / count);
+                }
+                stamp(level, x, y, PALM, HEAP * vigor);
+                stamp(level, fromX, fromY, PALM, -HEAP * vigor);
+                walked += length;
+            };
+
+            const leave = () => { handX = NaN; };
+
+            const step = () => {
+                const ease = Math.exp(-REST * (idle += DT) * DT);
+                let peak = 0;
+                for (let k = 0; k < size; k++) view[k] = load[k] += level[k] + THICK * rise[k];
+                soften(view, fine);
+                for (let k = 0; k < size; k++) {
+                    const hold = keep[k] * ease;
+                    rise[k] = (rise[k] + pull * (view[k] - load[k])) * hold;
+                    level[k] = (level[k] + rise[k] * DT) * hold;
+                    load[k] = 0;
+                    peak = Math.max(peak, Math.abs(level[k]) + Math.abs(rise[k]) * swing);
+                }
+                return peak;
+            };
+
+            const look = back => {
+                for (let k = 0; k < size; k++) swell[k] = view[k] = level[k] - back * rise[k];
+                soften(swell, broad);
+            };
+
+            const rest = () => [level, rise, load].forEach(field => field.fill(0));
+
+            return { tick: DT * 1000, margin: MARGIN, cell, cols, rows, size, view, swell, move, leave, step, look, rest };
+        };
+
+        const wakeWave = (() => {
+            const EDGE = 60, HALO = 22, CLEAR = 4, BEHIND = 0.75, INK = "#f4eeff", GLYPHS = ["_", ">", "o"], DIM = 0.2, BRIGHT = 0.5, SHADES = 10, STRIP = 24;
+            const SUNX = -0.31, SUNY = -0.73, FLOOR = 0.06, GAIN = 1.8, SWELL = 0.2, TROUGH = 0.22, HAZE = 0.2, QUIET = 0.05, DAWN = 14, DUSK = 45;
+            const DROP = { reach: 140, life: 520, force: 1.1 }, PLUNGE = { reach: 320, life: 900, force: 1.7 }, BURST = { reach: 380, life: 1000, force: 1.6 };
+            const CLICKABLE = "a[href], button, .typing-card, .eco-info";
+            const canvas = document.querySelector(".wave"), strips = document.createElement("canvas");
+            const context = canvas.getContext("2d"), pen = strips.getContext("2d");
+            const covers = [...document.querySelectorAll(".cv-button, .link-button, .typing-title, .social-link svg, .eco-info svg")]
+                .concat(title);
+            let water = null, rim = null, veil = null, glow = null, circles = null, rings = [], wide = 0, tall = 0, path = [], frame = 0, clock = 0, shown = 0;
+
+            const setUp = () => {
+                const scale = Math.min(2, devicePixelRatio || 1);
+                [wide, tall] = [Math.round(10 * scale), Math.round(13 * scale)];
+                water = createWater(innerWidth, innerHeight, { w: wide / scale, h: tall / scale });
+                const { cell, cols, rows, margin, size } = water;
+                rim = Float32Array.from({ length: size }, (_, k) => {
+                    const i = k % cols, j = Math.floor(k / cols);
+                    return Math.max(0, Math.min(EDGE, (Math.min(i, cols - 1 - i) - margin) * cell.w, (Math.min(j, rows - 1 - j) - margin) * cell.h) / EDGE);
+                });
+                [veil, glow, circles] = Array.from({ length: 3 }, () => new Float32Array(size));
+                canvas.width = innerWidth * scale;
+                canvas.height = innerHeight * scale;
+                strips.width = wide * STRIP;
+                strips.height = tall * GLYPHS.length * SHADES;
+                pen.font = 9 * scale + "px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+                pen.textAlign = "center";
+                pen.fillStyle = INK;
+                for (let row = 0; row < GLYPHS.length * SHADES; row++) {
+                    pen.globalAlpha = (row % SHADES + 1) / SHADES;
+                    for (let i = 0; i < STRIP; i++) pen.fillText(GLYPHS[Math.floor(row / SHADES)], (i + 0.5) * wide, row * tall + 8 * scale);
+                }
+            };
+
+            const spare = cover => {
+                const { left, top, right, bottom } = cover.getBoundingClientRect(), { cell: { w, h }, cols, rows, margin } = water;
+                const toX = Math.min(cols - margin - 1, Math.floor((right + HALO) / w) + margin), toY = Math.min(rows - margin - 1, Math.floor((bottom + HALO) / h) + margin);
+                for (let j = Math.max(margin, Math.floor((top - HALO) / h) + margin); j <= toY; j++) for (let i = Math.max(margin, Math.floor((left - HALO) / w) + margin); i <= toX; i++) {
+                    const x = (i - margin) * w, y = (j - margin) * h, gap = Math.hypot(Math.max(0, left - x - w, x - right), Math.max(0, top - y - h, y - bottom));
+                    veil[j * cols + i] = Math.min(veil[j * cols + i], Math.max(BEHIND, (gap - CLEAR) / (HALO - CLEAR)));
+                }
+            };
+
+            const bell = at => Math.exp(-at * at / 2);
+            const spread = now => {
+                const { cell: { w, h }, cols, rows, margin } = water;
+                circles.fill(0);
+                rings = rings.filter(({ born, life }) => now - born < life);
+                for (const { x, y, born, reach, life, force } of rings) {
+                    const part = Math.max(0, now - born) / life, radius = reach * (1 - (1 - part) ** 1.7), width = 12 + reach * 0.05 * (1 + part);
+                    const strength = force * Math.min(1, part * 9) * (1 - part) ** 1.3, edge = radius + width * 3;
+                    const left = Math.max(margin, Math.floor((x - edge) / w) + margin), right = Math.min(cols - margin - 1, Math.floor((x + edge) / w) + margin);
+                    const top = Math.max(margin, Math.floor((y - edge) / h) + margin), bottom = Math.min(rows - margin - 1, Math.floor((y + edge) / h) + margin);
+                    for (let j = top; j <= bottom; j++) for (let i = left; i <= right; i++) {
+                        const from = (Math.hypot((i - margin + 0.5) * w - x, (j - margin + 0.5) * h - y) - radius) / width;
+                        circles[j * cols + i] += strength * (bell(from) - bell(from + 2.3) * 0.6 + bell(from + 4.6) * 0.35);
+                    }
+                }
+            };
+
+            const draw = (back, lapse) => {
+                const dawn = 1 - Math.exp(-lapse / DAWN), dusk = 1 - Math.exp(-lapse / DUSK);
+                const { view, swell, cols, rows, size, margin } = water;
+                water.look(back);
+                veil.set(rim);
+                covers.forEach(spare);
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                for (let j = margin; j < rows - margin; j++) for (let i = margin, first = i, row = -1; i <= cols - margin; i++) {
+                    const k = j * cols + i, crest = view[k] - swell[k] * SWELL;
+                    const light = crest + (view[k + 1] - view[k - 1]) * SUNX + (view[k + cols] - view[k - cols]) * SUNY + circles[k];
+                    const goal = light > 0 ? light : Math.min(HAZE, -light * TROUGH);
+                    glow[k] += (goal - glow[k]) * (goal > glow[k] ? dawn : dusk);
+                    const shine = glow[k] - FLOOR;
+                    const tone = shine > 0 && i < cols - margin ? 1 - Math.exp(-shine * GAIN) : 0;
+                    const shade = Math.round(tone * veil[k] * SHADES) - 1;
+                    const next = shade < 0 ? -1 : shade + SHADES * ((tone >= DIM) + (tone >= BRIGHT));
+                    if (next === row && i - first < STRIP) continue;
+                    const width = (i - first) * wide;
+                    if (row >= 0) context.drawImage(strips, 0, row * tall, width, tall, (first - margin) * wide, (j - margin) * tall, width, tall);
+                    [first, row] = [i, next];
+                }
+            };
+
+            const follow = time => {
+                while (path.length > 1 && path[1].t <= time) path.shift();
+                if (!path.length) return;
+                const from = path[0], to = path[1] || from, part = Math.max(0, (time - from.t) / (to.t - from.t || 1));
+                water.move(from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part);
+            };
+
+            const run = now => {
+                let peak = 1;
+                if (now - clock > 120) clock = now - water.tick;
+                while (now - clock >= water.tick) {
+                    follow(clock += water.tick);
+                    peak = water.step();
+                }
+                spread(now);
+                draw((water.tick - now + clock) / 1000, now - shown);
+                shown = now;
+                if (peak >= QUIET || path.length > 1 || rings.length) {
+                    frame = requestAnimationFrame(run);
+                    return;
+                }
+                frame = 0;
+                water.rest();
+                glow.fill(0);
+                context.clearRect(0, 0, canvas.width, canvas.height);
+            };
+
+            const wake = () => {
+                if (!water) setUp();
+                if (!frame) clock = shown = performance.now();
+                frame ||= requestAnimationFrame(run);
+            };
+
+            const splash = (x, y, shape = BURST) => {
+                if (calm.matches) return;
+                wake();
+                rings.push({ x, y, born: performance.now(), ...shape });
+            };
+
+            const lift = () => {
+                path = [];
+                water?.leave();
+            };
+
+            const trail = (x, y, t) => {
+                if (!isAwake() || calm.matches) return lift();
+                wake();
+                path.push({ x, y, t });
+            };
+
+            window.addEventListener("pointermove", event => {
+                if (event.pointerType === "touch") return;
+                const events = event.getCoalescedEvents?.() || [];
+                for (const { clientX, clientY, timeStamp } of events.length ? events : [event]) trail(clientX, clientY, timeStamp);
+            }, { passive: true });
+            window.addEventListener("touchmove", ({ touches: [touch] }) => trail(touch.clientX, touch.clientY, performance.now()), { passive: true });
+            window.addEventListener("pointerdown", event => {
+                if (event.pointerType === "touch") lift();
+                if (isAwake()) splash(event.clientX, event.clientY, event.target.closest(CLICKABLE) ? PLUNGE : DROP);
+            }, { passive: true });
+            document.documentElement.addEventListener("pointerleave", lift);
+            window.addEventListener("resize", () => { if (water) setUp(); });
+
+            return splash;
+        })();
+
         function setLanguage() {
             const browserLang = navigator.language || navigator.userLanguage;
             const langCode = browserLang.split("-")[0].toLowerCase();
@@ -1107,23 +1373,35 @@
         setLanguage();
 
         if (isTouchDevice) {
-            let lastTap = 0;
-            const TAP_DELAY = 250;
-            
-            ecoInfo.addEventListener("click", event => {
-                const now = Date.now();
+            const tapAnimations = new WeakMap();
+            const REST = { translate: "0 0", scale: 1, rotate: "0deg" };
+            const animateTap = icon => {
+                tapAnimations.get(icon)?.cancel();
+                if (calm.matches) return;
+                const frames = isAwake()
+                    ? [{ ...REST, easing: "ease-out" },
+                        { translate: "0 0", scale: 0.8, rotate: "0deg", offset: 0.13, easing: "ease-out" },
+                        { translate: "0 -3px", scale: 1.18, rotate: "-6deg", color: "#e8d9f0", offset: 0.35, easing: SPRING },
+                        REST]
+                    : [REST, { translate: "0 -2px", color: "#e8d9f0", offset: 0.4 }, REST];
+                tapAnimations.set(icon, icon.animate(frames, { duration: isAwake() ? 900 : 450, easing: "linear" }));
+            };
+
+            document.querySelectorAll(".social-link, .eco-info").forEach(button => {
+                button.addEventListener("pointerdown", () => animateTap(button.querySelector("svg")));
+            });
+
+            let ecoTimer = 0;
+            ecoInfo.addEventListener("click", () => {
+                clearTimeout(ecoTimer);
                 const expanded = ecoInfo.classList.toggle("is-expanded");
                 ecoInfo.setAttribute("aria-expanded", String(expanded));
                 
                 if (expanded) {
-                    setTimeout(() => {
+                    ecoTimer = setTimeout(() => {
                         ecoInfo.classList.remove("is-expanded");
                         ecoInfo.setAttribute("aria-expanded", "false");
                     }, 5000);
-                    
-                    lastTap = now;
-                } else if (now - lastTap < TAP_DELAY) {
-                    lastTap = now;
                 }
             });
         } else {
@@ -1291,17 +1569,22 @@
 
             let holdTimer = 0, startX = 0, startY = 0, unlocked = false;
 
-            typingCard.querySelector(".typing-close").addEventListener("click", event => {
-                event.preventDefault();
-                event.stopPropagation();
-
-                if (!unlocked || hub.classList.contains("is-closing")) return;
+            const isClosing = () => hub.classList.contains("is-closing");
+            const lock = () => {
+                cancelHold();
+                if (!unlocked || isClosing()) return;
                 clearInterval(dockerTimer);
                 closeMenu().then(() => {
                     cvLink.href = CV_CLASSIQUE;
                     typingCard.setAttribute("aria-expanded", "false");
                     unlocked = false;
                 });
+            };
+
+            typingCard.querySelector(".typing-close").addEventListener("click", event => {
+                event.preventDefault();
+                event.stopPropagation();
+                lock();
             });
 
             const cvLabel = cvLink.querySelector(".cv-label");
@@ -1352,6 +1635,7 @@
                 satellites.forEach((element, i) => play(element, [starts[i], { opacity: 1, offset: 0.3 }, { transform: "none", opacity: 1 }],
                     { duration: 950, delay: 70 + i * 55, easing: SPRING, fill: "backwards" }));
 
+                wakeWave(startX, startY);
                 flash("shockwave", document.body, startX, startY,
                     [{ transform: "scale(0)", opacity: 1 }, { transform: "scale(1)", opacity: 0 }], { duration: 1100, easing: "cubic-bezier(0.15, 0.7, 0.3, 1)" });
                 for (let i = 0; i < 18; i++) {
@@ -1393,18 +1677,20 @@
                 openMenu();
                 cvLink.href = CV_SCROLL;
                 watchDocker();
-                if (navigator.vibrate) navigator.vibrate(30);
             };
 
             title.addEventListener("pointerdown", event => {
                 cancelHold();
-                if (unlocked || !event.isPrimary || event.button !== 0) return;
+                if (isClosing() || !event.isPrimary || event.button !== 0) return;
 
                 startX = event.clientX;
                 startY = event.clientY;
                 title.classList.add("is-holding");
                 warmUp();
-                holdTimer = setTimeout(unlock, HOLD_TIME);
+                holdTimer = setTimeout(() => {
+                    (unlocked ? lock : unlock)();
+                    if (navigator.vibrate) navigator.vibrate(30);
+                }, HOLD_TIME);
             });
 
             title.addEventListener("pointermove", event => {
