@@ -464,76 +464,24 @@
             background: rgba(184, 139, 208, 0.12);
         }
 
-        /* Mobile/Touch - inline display */
+        /* Tactile : la bulle flotte au-dessus de la barre d'icônes, centrée sur l'écran */
         @media (hover: none) and (pointer: coarse) {
-            .eco-info {
-                width: auto;
-                min-width: max-content;
-                height: auto;
-                padding: 8px 12px;
-                cursor: pointer;
-                border-radius: 8px;
-                align-items: center;
-                display: flex;
-                position: relative;
+            .eco-info,
+            .eco-info:hover,
+            .eco-info:focus-visible {
+                position: static;
+                transform: none;
             }
 
-            /* Mobile default - show disclaimer inline */
             .eco-disclaimer {
-                position: static !important;
-                width: auto !important;
-                left: auto !important;
-                transform: none !important;
-                margin-top: 4px;
-                opacity: 1 !important;
-                visibility: visible !important;
-                pointer-events: auto !important;
-                display: block !important;
-                z-index: 100 !important;
-            }
-
-            /* Add rounded bottom corners */
-            .eco-disclaimer {
-                border-bottom-left-radius: 10px;
-                border-bottom-right-radius: 10px;
-            }
-
-            /* Mobile tap state - center the text and show */
-            .eco-info.is-expanded {
-                display: flex;
-                margin-left: auto;
-                margin-right: auto;
-                background: rgba(184, 139, 208, 0.12);
+                margin-bottom: 8px;
             }
 
             .eco-info.is-expanded .eco-disclaimer {
-                position: static !important;
-                width: auto !important;
-                left: auto !important;
-                transform: none !important;
-                display: block !important;
-                margin-top: 4px;
-                opacity: 1 !important;
-                visibility: visible !important;
-                pointer-events: auto !important;
-                margin: 4px auto; /* Center horizontally */
-            }
-
-            /* Collapsed - hide disclaimer (toggle via is-expanded) */
-            .eco-info:not(.is-expanded) .eco-disclaimer {
-                opacity: 0 !important;
-                visibility: hidden !important;
-                pointer-events: none !important;
-            }
-
-            .eco-info.is-expanded {
-                background: rgba(184, 139, 208, 0.12);
-            }
-
-            /* Add rounded bottom corners */
-            .eco-disclaimer {
-                border-bottom-left-radius: 10px;
-                border-bottom-right-radius: 10px;
+                opacity: 1;
+                visibility: visible;
+                transform: translateX(-50%);
+                pointer-events: auto;
             }
         }
     </style>
