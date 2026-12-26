@@ -212,11 +212,16 @@
                 transform: translateY(-2px);
                 background: rgba(184, 139, 208, 0.09);
             }
+        }
 
-            .link-button[href]:hover {
-                transform: translateY(-2px);
-                background: rgba(184, 139, 208, 0.09);
-            }
+        /* Hors media query, comme .cv-button : l'effet se voit aussi au toucher */
+        .link-button[href]:hover {
+            transform: translateY(-2px);
+            background: rgba(184, 139, 208, 0.12);
+        }
+
+        .link-button[href]:active {
+            transform: translateY(0);
         }
 
         .link-row {
@@ -483,7 +488,7 @@
         }
 
         /* Tactile : la bulle flotte au-dessus de la barre d'icônes, centrée sur l'écran */
-        @media (hover: none) and (pointer: coarse) {
+        @media not all and (hover: hover) and (pointer: fine) {
             .eco-info,
             .eco-info:hover,
             .eco-info:focus-visible {
@@ -609,7 +614,8 @@
         const linkRow = document.querySelector(".link-row");
 
         // Language detection and eco-info setup
-        const isTouchDevice = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+        // Tactile = tout ce qui n'a pas de vrai survol à la souris : certains téléphones annoncent "hover: hover"
+        const isTouchDevice = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
         const ecoInfo = document.querySelector(".eco-info");
         const ecoDisclaimer = document.getElementById("eco-disclaimer");
         
