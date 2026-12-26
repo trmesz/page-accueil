@@ -417,18 +417,34 @@
             bottom: 100%;
             left: 50%;
             z-index: 11;
+            display: flex;
+            gap: 8px;
             margin-bottom: 8px;
-            padding: 8px 14px;
             color: #e8d9f0;
             font-size: 0.82rem;
             white-space: nowrap;
-            background: rgba(8, 7, 10, 0.95);
-            border: 1px solid #b88bd0;
-            border-radius: 10px;
             opacity: 0;
             visibility: hidden;
             transform: translateX(-50%) translateY(8px);
             transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+        }
+
+        /* Deux cadres : l'adresse seule, puis l'état de la copie */
+        .copy-bubble > span {
+            padding: 8px 14px;
+            background: rgba(8, 7, 10, 0.95);
+            border: 1px solid #b88bd0;
+            border-radius: 10px;
+        }
+
+        .copy-bubble > .copy-state {
+            color: #08070a;
+            font-weight: 600;
+            background: #b88bd0;
+        }
+
+        .copy-bubble > [hidden] {
+            display: none;
         }
 
         .copy-bubble.is-visible {
@@ -610,7 +626,10 @@
         <button type="button" class="social-link" id="copy-email" aria-label="Copier l'adresse e-mail" title="Copier l'adresse e-mail">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/></svg>
         </button>
-        <span class="copy-bubble" id="copy-bubble" role="status"></span>
+        <div class="copy-bubble" id="copy-bubble" role="status">
+            <span class="copy-address"></span>
+            <span class="copy-state" hidden>Copié</span>
+        </div>
         <div class="eco-info" tabindex="0" role="button" aria-label="Information sur l'IA et l'environnement">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
             </svg>
@@ -758,7 +777,8 @@
                     copied = false; // copie refusée : l'adresse reste affichée pour être copiée à la main
                 }
 
-                bubble.textContent = copied ? `${EMAIL} copié` : EMAIL;
+                bubble.querySelector(".copy-address").textContent = EMAIL;
+                bubble.querySelector(".copy-state").hidden = !copied;
                 bubble.classList.add("is-visible");
                 clearTimeout(hideTimer);
                 hideTimer = setTimeout(() => bubble.classList.remove("is-visible"), copied ? 2000 : 8000);
