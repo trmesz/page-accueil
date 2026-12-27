@@ -375,7 +375,7 @@
         }
 
         @media not all and (hover: hover) and (pointer: fine) {
-            .copy-mail:not(.is-visible) .copy-address { display: none; }
+            .copy-mail:not(.is-visible, .is-copied) .copy-address { opacity: 0; visibility: hidden; }
         }
 
         .eco-info {
