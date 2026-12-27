@@ -1225,7 +1225,7 @@
         const wakeWave = (() => {
             const EDGE = 60, HALO = 22, CLEAR = 4, BEHIND = 0.75, INK = "#e8d9f0", PEAK = 0.64, GLYPHS = ["_", ">", "o"], DIM = 0.26, BRIGHT = 0.75, SHADES = 10, STRIP = 24;
             const SUNX = -0.31, SUNY = -0.73, FLOOR = 0.02, PATCH = 0.12, GAIN = 2.6, SWELL = 0.2, TROUGH = 0.06, HAZE = 0.05, QUIET = 0.05, FOAM = 0.5, DAWN = 24, DUSK = 95;
-            const DELAY = 720, ECHO = 0.6;
+            const DELAY = 640, ECHO = 0.6, SOFT = 0.4;
             const DROP = { reach: 110, life: 720, force: 0.9 }, PLUNGE = { reach: 200, life: 1000, force: 1.1 }, BURST = { reach: 300, life: 1150, force: 1.15 };
             const CLICKABLE = "a[href], button, .typing-card, .eco-info";
             const canvas = document.querySelector(".wave"), strips = document.createElement("canvas");
@@ -1355,7 +1355,7 @@
                 if (calm.matches) return;
                 wake();
                 const born = performance.now();
-                rings.push({ x, y, born, reach, life, force }, { x, y, born: born + DELAY, reach: reach * ECHO, life: life * ECHO, force });
+                rings.push({ x, y, born, reach, life, force }, { x, y, born: born + DELAY, reach: reach * ECHO, life: life * ECHO, force: force * SOFT });
             };
 
             const lift = () => {
@@ -1597,7 +1597,7 @@
             const CV_SCROLL = "https://cv.meszaros.fr/decouverte/";
             const HOLD_TIME = 1500;
             const MAX_MOVE = 20;
-            const LEAVE_DELAY = 850;
+            const LEAVE_DELAY = 770;
 
             let holdTimer = 0, startX = 0, startY = 0, unlocked = false;
 
