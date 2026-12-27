@@ -1136,8 +1136,8 @@
         });
 
         const createWater = (width, height, cell) => {
-            const DT = 1 / 120, MARGIN = 6, SPEED = 400, SPAN = 18, BROAD = 34, CALM = 0.7, WAKE = 7, LEE = 80, TURN = 0.25, REST = 0.9, THICK = 0.022, SPONGE = 18;
-            const FINGER = 16, PRESS = 0.8, SPREAD = 44, SWAY = 26, PALM = 50, HEAP = 2, TILT = 3.3, LEAD = 50, BRISK = 1100, INERTIA = 0.3;
+            const DT = 1 / 120, MARGIN = 6, SPEED = 400, SPAN = 18, BROAD = 34, CALM = 0.3, WAKE = 7, LEE = 80, TURN = 0.25, REST = 0.9, THICK = 0.022, SPONGE = 18;
+            const FINGER = 16, PRESS = 0.8, SPREAD = 44, SWAY = 26, PALM = 50, HEAP = 1.2, TILT = 2.6, ARC = 0.5, LEAD = 50, BRISK = 1100, INERTIA = 0.3;
             const FINGERS = [{ side: 1, bend: 0.0185 }, { side: -1, bend: 0.0253 }];
             const cols = Math.ceil(width / cell.w) + MARGIN * 2, rows = Math.ceil(height / cell.h) + MARGIN * 2, size = cols * rows;
             const swing = SPAN / SPEED, pull = DT / swing ** 2;
@@ -1166,7 +1166,8 @@
                 const right = Math.min(cols - 1, cx + reachX), bottom = Math.min(rows - 1, cy + reachY);
                 for (let j = Math.max(0, Math.ceil(cy - reachY)); j <= bottom; j++) for (let i = Math.max(0, Math.ceil(cx - reachX)); i <= right; i++) {
                     const rx = (i - cx) * cell.w / radius, ry = (j - cy) * cell.h / radius, ahead = rx * headX + ry * headY;
-                    field[j * cols + i] += weight * Math.max(0, 1 + tilt * ahead) * Math.exp(-(rx * rx + ry * ry + tilt * ahead * ahead) / 2);
+                    const side = rx * headY - ry * headX, front = ahead + ARC * side * side;
+                    field[j * cols + i] += weight * Math.max(0, 1 + tilt * front) * Math.exp(-(rx * rx + ry * ry + tilt * front * front) / 2);
                 }
                 idle = 0;
             };
