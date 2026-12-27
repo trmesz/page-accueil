@@ -1137,7 +1137,7 @@
 
         const createWater = (width, height, cell) => {
             const DT = 1 / 120, MARGIN = 6, SPEED = 400, SPAN = 18, BROAD = 34, CALM = 0.7, WAKE = 7, LEE = 80, TURN = 0.25, REST = 0.9, THICK = 0.022, SPONGE = 18;
-            const FINGER = 16, PRESS = 0.55, SPREAD = 44, SWAY = 26, PALM = 32, HEAP = 3.1, BRISK = 1100, INERTIA = 0.3;
+            const FINGER = 16, PRESS = 0.8, SPREAD = 44, SWAY = 26, PALM = 50, HEAP = 2, TILT = 3.3, LEAD = 50, BRISK = 1100, INERTIA = 0.3;
             const FINGERS = [{ side: 1, bend: 0.0185 }, { side: -1, bend: 0.0253 }];
             const cols = Math.ceil(width / cell.w) + MARGIN * 2, rows = Math.ceil(height / cell.h) + MARGIN * 2, size = cols * rows;
             const swing = SPAN / SPEED, pull = DT / swing ** 2;
@@ -1161,32 +1161,33 @@
 
             const wander = at => (Math.sin(at) + 0.8 * Math.sin(at * 0.43 + 2) + 0.5 * Math.sin(at * 2.17 + 5)) / 2.3;
 
-            const stamp = (field, x, y, radius, weight) => {
+            const stamp = (field, x, y, radius, weight, tilt = 0) => {
                 const cx = x / cell.w - 0.5 + MARGIN, cy = y / cell.h - 0.5 + MARGIN, reachX = radius * 3 / cell.w, reachY = radius * 3 / cell.h;
                 const right = Math.min(cols - 1, cx + reachX), bottom = Math.min(rows - 1, cy + reachY);
                 for (let j = Math.max(0, Math.ceil(cy - reachY)); j <= bottom; j++) for (let i = Math.max(0, Math.ceil(cx - reachX)); i <= right; i++) {
-                    const rx = (i - cx) * cell.w / radius, ry = (j - cy) * cell.h / radius;
-                    field[j * cols + i] += weight * Math.exp(-(rx * rx + ry * ry) / 2);
+                    const rx = (i - cx) * cell.w / radius, ry = (j - cy) * cell.h / radius, ahead = rx * headX + ry * headY;
+                    field[j * cols + i] += weight * Math.max(0, 1 + tilt * ahead) * Math.exp(-(rx * rx + ry * ry + tilt * ahead * ahead) / 2);
                 }
                 idle = 0;
             };
 
             const move = (x, y) => {
                 const fromX = handX, fromY = handY, dx = x - fromX, dy = y - fromY, length = Math.hypot(dx, dy) || 0;
+                const pastX = fromX + headX * LEAD * vigor, pastY = fromY + headY * LEAD * vigor;
                 handX = bowX = x;
                 handY = bowY = y;
                 vigor += (Math.min(1, length / DT / BRISK) - vigor) * INERTIA;
                 if (!length) return;
-                headX += (dx / length - headX) * TURN * vigor;
-                headY += (dy / length - headY) * TURN * vigor;
+                headX += (dx / length - headX) * TURN;
+                headY += (dy / length - headY) * TURN;
                 for (let count = Math.ceil(length / FINGER * 1.6), s = 0.5; s < count; s++) for (const { side, bend } of FINGERS) {
                     const part = s / count, at = (walked + length * part) * bend;
                     const sway = SWAY * wander(at), press = PRESS * (0.55 + 0.45 * wander(at * 1.7 + 3));
                     const apart = side * (SPREAD * (1 + vigor) / 2 + sway * vigor) / length;
                     stamp(load, fromX + dx * part - dy * apart, fromY + dy * part + dx * apart, FINGER, press * vigor * length / count);
                 }
-                stamp(level, x, y, PALM, HEAP * vigor);
-                stamp(level, fromX, fromY, PALM, -HEAP * vigor);
+                stamp(level, x + headX * LEAD * vigor, y + headY * LEAD * vigor, PALM, HEAP * vigor, TILT);
+                stamp(level, pastX, pastY, PALM, -HEAP * vigor, TILT);
                 walked += length;
             };
 
@@ -1222,7 +1223,7 @@
 
         const wakeWave = (() => {
             const EDGE = 60, HALO = 22, CLEAR = 4, BEHIND = 0.75, INK = "#e8d9f0", PEAK = 0.64, GLYPHS = ["_", ">", "o"], DIM = 0.26, BRIGHT = 0.75, SHADES = 10, STRIP = 24;
-            const SUNX = -0.31, SUNY = -0.73, FLOOR = 0.02, PATCH = 0.12, GAIN = 2.6, SWELL = 0.2, TROUGH = 0.06, HAZE = 0.05, QUIET = 0.05, DAWN = 24, DUSK = 95;
+            const SUNX = -0.31, SUNY = -0.73, FLOOR = 0.02, PATCH = 0.12, GAIN = 2.6, SWELL = 0.2, TROUGH = 0.06, HAZE = 0.05, QUIET = 0.05, FOAM = 0.5, DAWN = 24, DUSK = 95;
             const DROP = { reach: 110, life: 720, force: 0.9 }, PLUNGE = { reach: 200, life: 1000, force: 1.1 }, BURST = { reach: 300, life: 1150, force: 1.15 };
             const CLICKABLE = "a[href], button, .typing-card, .eco-info";
             const canvas = document.querySelector(".wave"), strips = document.createElement("canvas");
@@ -1304,7 +1305,7 @@
                     const light = crest + (view[k + 1] - view[k - 1]) * SUNX + (view[k + cols] - view[k - cols]) * SUNY + circles[k];
                     const goal = light > 0 ? light : Math.min(HAZE, -light * TROUGH);
                     glow[k] += (goal - glow[k]) * (goal > glow[k] ? dawn : dusk);
-                    const shine = glow[k] - FLOOR - PATCH * grain[k];
+                    const shine = Math.min(glow[k], Math.max(goal, FOAM * (1 + view[k]))) - FLOOR - PATCH * grain[k];
                     const tone = shine > 0 && i < cols - margin ? 1 - Math.exp(-shine * GAIN) : 0;
                     const shade = Math.round(tone * veil[k] * SHADES) - 1;
                     const next = shade < 0 ? -1 : shade + SHADES * ((tone >= DIM) + (tone >= BRIGHT));
