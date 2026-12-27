@@ -1466,6 +1466,7 @@
             let hideTimer = 0;
 
             mail.querySelector(".copy-address").textContent = EMAIL;
+            state.addEventListener("animationend", () => { state.hidden = true; });
 
             document.getElementById("copy-email").addEventListener("click", async event => {
                 if (isAwake()) play(event.currentTarget.querySelector("svg"), [
