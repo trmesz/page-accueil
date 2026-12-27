@@ -1225,8 +1225,8 @@
         const wakeWave = (() => {
             const EDGE = 60, HALO = 22, CLEAR = 4, BEHIND = 0.75, INK = "#e8d9f0", PEAK = 0.64, GLYPHS = ["_", ">", "o"], DIM = 0.26, BRIGHT = 0.75, SHADES = 10, STRIP = 24;
             const SUNX = -0.31, SUNY = -0.73, FLOOR = 0.02, PATCH = 0.12, GAIN = 2.6, SWELL = 0.2, TROUGH = 0.06, HAZE = 0.05, QUIET = 0.05, FOAM = 0.5, DAWN = 24, DUSK = 95;
-            const RISE = 240, FLIGHT = 480, BEAD = 11, SHINE = 1.4, ECHO = 0.6;
-            const DROP = { reach: 110, life: 720, force: 0.9, leap: 75 }, PLUNGE = { reach: 200, life: 1000, force: 1.1, leap: 80 }, BURST = { reach: 300, life: 1150, force: 1.15, leap: 130 };
+            const DELAY = 720, ECHO = 0.6;
+            const DROP = { reach: 110, life: 720, force: 0.9 }, PLUNGE = { reach: 200, life: 1000, force: 1.1 }, BURST = { reach: 300, life: 1150, force: 1.15 };
             const CLICKABLE = "a[href], button, .typing-card, .eco-info";
             const canvas = document.querySelector(".wave"), strips = document.createElement("canvas");
             const context = canvas.getContext("2d"), pen = strips.getContext("2d");
@@ -1279,34 +1279,19 @@
             const patchy = (i, j) => noise(i / 6, j / 3.4) * 0.55 + noise(i / 1.9 + 40, j / 1.3 + 9) * 0.45;
 
             const bell = at => Math.exp(-at * at / 2);
-            const cast = (x, y, edge, light) => {
-                const { cell: { w, h }, cols, rows, margin } = water;
-                const left = Math.max(margin, Math.floor((x - edge) / w) + margin), right = Math.min(cols - margin - 1, Math.floor((x + edge) / w) + margin);
-                const top = Math.max(margin, Math.floor((y - edge) / h) + margin), bottom = Math.min(rows - margin - 1, Math.floor((y + edge) / h) + margin);
-                for (let j = top; j <= bottom; j++) for (let i = left; i <= right; i++) circles[j * cols + i] += light((i - margin + 0.5) * w - x, (j - margin + 0.5) * h - y);
-            };
-            const ripple = (x, y, age, reach, life, force) => {
-                if (age <= 0 || age >= life) return;
-                const part = age / life, radius = reach * (1 - (1 - part) ** 1.7), width = 12 + reach * 0.05 * (1 + part);
-                const strength = force * Math.min(1, part * 9) * (1 - part) ** 1.3;
-                cast(x, y, radius + width * 3, (dx, dy) => {
-                    const from = (Math.hypot(dx, dy) - radius) / width;
-                    return strength * (bell(from) - bell(from + 2.3) * 0.4);
-                });
-            };
-            const hop = (x, y, age, leap) => {
-                if (age <= 0 || age >= FLIGHT) return;
-                const part = age / FLIGHT, height = leap * 4 * part * (1 - part), stretch = 1 + 0.7 * Math.abs(1 - 2 * part);
-                cast(x, y - height, BEAD * 5, (dx, dy) => SHINE * bell(Math.hypot(dx * Math.sqrt(stretch), dy / stretch) / BEAD));
-            };
             const spread = now => {
+                const { cell: { w, h }, cols, rows, margin } = water;
                 circles.fill(0);
-                rings = rings.filter(({ born, life }) => now - born < RISE + FLIGHT + life * ECHO);
-                for (const { x, y, born, reach, life, force, leap } of rings) {
-                    const age = now - born;
-                    ripple(x, y, age, reach, life, force);
-                    hop(x, y, age - RISE, leap);
-                    ripple(x, y, age - RISE - FLIGHT, reach * ECHO, life * ECHO, force);
+                rings = rings.filter(({ born, life }) => now - born < life);
+                for (const { x, y, born, reach, life, force } of rings) {
+                    const part = Math.max(0, now - born) / life, radius = reach * (1 - (1 - part) ** 1.7), width = 12 + reach * 0.05 * (1 + part);
+                    const strength = force * Math.min(1, part * 9) * (1 - part) ** 1.3, edge = radius + width * 3;
+                    const left = Math.max(margin, Math.floor((x - edge) / w) + margin), right = Math.min(cols - margin - 1, Math.floor((x + edge) / w) + margin);
+                    const top = Math.max(margin, Math.floor((y - edge) / h) + margin), bottom = Math.min(rows - margin - 1, Math.floor((y + edge) / h) + margin);
+                    for (let j = top; j <= bottom; j++) for (let i = left; i <= right; i++) {
+                        const from = (Math.hypot((i - margin + 0.5) * w - x, (j - margin + 0.5) * h - y) - radius) / width;
+                        circles[j * cols + i] += strength * (bell(from) - bell(from + 2.3) * 0.4);
+                    }
                 }
             };
 
@@ -1366,10 +1351,11 @@
                 frame ||= requestAnimationFrame(run);
             };
 
-            const splash = (x, y, shape = BURST) => {
+            const splash = (x, y, { reach, life, force } = BURST) => {
                 if (calm.matches) return;
                 wake();
-                rings.push({ x, y, born: performance.now(), ...shape });
+                const born = performance.now();
+                rings.push({ x, y, born, reach, life, force }, { x, y, born: born + DELAY, reach: reach * ECHO, life: life * ECHO, force });
             };
 
             const lift = () => {
@@ -1611,7 +1597,7 @@
             const CV_SCROLL = "https://cv.meszaros.fr/decouverte/";
             const HOLD_TIME = 1500;
             const MAX_MOVE = 20;
-            const HOP_TIME = 600;
+            const LEAVE_DELAY = 850;
 
             let holdTimer = 0, startX = 0, startY = 0, unlocked = false;
 
@@ -1642,7 +1628,7 @@
                 leaving ||= setTimeout(() => {
                     leaving = 0;
                     location.assign(href);
-                }, HOP_TIME);
+                }, LEAVE_DELAY);
             });
             linkRow.addEventListener("click", ({ target }) => {
                 if (!target.closest("a[href]")) return;
