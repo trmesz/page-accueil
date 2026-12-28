@@ -244,6 +244,27 @@
             text-align: center;
         }
 
+        .typing-stats .is-loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .typing-stats .is-loading::after {
+            content: "";
+            position: absolute;
+            inset: 20% 18%;
+            border-radius: 6px;
+            background: rgba(184, 139, 208, 0.45);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .typing-stats .is-loading::after {
+                animation: breathe 987ms ease-in-out infinite alternate;
+            }
+
+            @keyframes breathe { to { opacity: 0.34; } }
+        }
+
         .typing-card.is-expanded {
             width: min(430px, calc(100vw - 80px));
             background: rgba(184, 139, 208, 0.09);
@@ -939,21 +960,21 @@
             <div class="typing-stats" aria-label="Statistiques Monkeytype">
                 <div class="typing-stat">
                     <div class="typing-stat-label">15s</div>
-                    <div class="typing-stat-value" id="typing-15">—</div>
+                    <div class="typing-stat-value is-loading" id="typing-15">—</div>
                 </div>
                 <div class="typing-stat">
                     <div class="typing-stat-label">30s</div>
-                    <div class="typing-stat-value" id="typing-30">—</div>
+                    <div class="typing-stat-value is-loading" id="typing-30">—</div>
                 </div>
                 <div class="typing-stat">
                     <div class="typing-stat-label">60s</div>
-                    <div class="typing-stat-value" id="typing-60">—</div>
+                    <div class="typing-stat-value is-loading" id="typing-60">—</div>
                 </div>
                 <div class="typing-stat">
                     <div class="typing-stat-label">120s</div>
-                    <div class="typing-stat-value" id="typing-120">—</div>
+                    <div class="typing-stat-value is-loading" id="typing-120">—</div>
                 </div>
-                <div class="typing-extra" id="typing-total">Chargement des statistiques…</div>
+                <div class="typing-extra is-loading" id="typing-total">Chargement des statistiques…</div>
             </div>
         </div>
         </div>
@@ -1481,6 +1502,12 @@
             })
             .catch(() => {
                 typingTotal.textContent = "Statistiques indisponibles";
+            })
+            .finally(() => {
+                [...Object.values(typingStats), typingTotal].forEach(element => {
+                    element.classList.remove("is-loading");
+                    if (!calm.matches) element.animate({ opacity: [0, 1] }, { duration: 233, easing: "cubic-bezier(0.34, 0, 0.21, 1)" });
+                });
             });
 
         (() => {
